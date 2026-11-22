@@ -54,7 +54,12 @@ void bsp_display_init(void);
 void bsp_display_brightness_init(void);
 void bsp_display_set_brightness(uint8_t brightness);
 uint8_t bsp_display_get_brightness(void);
-
+/**
+ * Sube la retroiluminación de 0 a 100 % en duration_ms usando lv_anim.
+ * IMPORTANTE: llamar solo desde contexto LVGL (callbacks, lv_timer o
+ * callbacks del motor de pantallas).
+ */
+void bsp_display_fade_in(uint32_t duration_ms);
 esp_lcd_panel_io_handle_t bsp_display_get_io_handle(void);
 esp_lcd_panel_handle_t bsp_display_get_panel_handle(void);
 
