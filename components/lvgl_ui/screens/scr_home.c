@@ -14,16 +14,29 @@
 static const char *TAG = "scr_home";
 
 static lv_timer_t *s_timer = NULL;
+static int s_last_band = -1;   /* 0 green, 1 amber, 2 red */
 
 static void refresh_battery(void)
 {
     int pct = bsp_battery_get_percent(NULL);
+    int band;
+
     if (pct >= 0) {
         lv_arc_set_value(ui_arcBattery, pct);
         lv_label_set_text_fmt(ui_lblBatPct, "%d%%", pct);
+        band = (pct > 50) ? 0 : ((pct >= 20) ? 1 : 2);
     } else {
         lv_arc_set_value(ui_arcBattery, 0);
         lv_label_set_text(ui_lblBatPct, "--%");
+        band = 2;
+    }
+
+    if (band != s_last_band) {   /* only touch the style when the band changes */
+        s_last_band = band;
+        lv_color_t color = (band == 0) ? lv_palette_main(LV_PALETTE_GREEN)
+                         : (band == 1) ? lv_palette_main(LV_PALETTE_AMBER)
+                                       : lv_palette_main(LV_PALETTE_RED);
+        lv_obj_set_style_arc_color(ui_arcBattery, color, LV_PART_INDICATOR);
     }
 }
 
