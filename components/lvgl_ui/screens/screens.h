@@ -10,12 +10,10 @@
  * in the order you want them registered. Keep SCREEN_MAX last.
  */
 typedef enum {
-    SCREEN_MAIN = 0,
-    /* SCREEN_SETTINGS, */
-    /* SCREEN_ERROR,    */
+    SCREEN_SPLASH = 0,
+    SCREEN_HOME,
     SCREEN_MAX
 } ui_screens_t;
-
 /**
  * Per-screen descriptor. Fill one entry per screen in screen_configs[] inside
  * screens.c. All callback pointers are optional (may be NULL).

@@ -1,0 +1,127 @@
+#include "scr_home.h"
+
+#include <stdio.h>
+#include <stdint.h>
+
+#include "lvgl.h"
+#include "esp_log.h"
+#include "esp_timer.h"
+
+#include "ui.h"
+#include "bsp_battery.h"
+#include "bsp_temp.h"
+
+static const char *TAG = "scr_home";
+
+static lv_timer_t *s_timer = NULL;
+static int s_last_band = -1;   /* 0 green, 1 amber, 2 red */
+
+static void refresh_battery(void)
+{
+    int pct = bsp_battery_get_percent(NULL);
+    int band;
+
+    if (pct >= 0) {
+        lv_arc_set_value(ui_arcBattery, pct);
+        lv_label_set_text_fmt(ui_lblBatPct, "%d%%", pct);
+        band = (pct > 50) ? 0 : ((pct >= 20) ? 1 : 2);
+    } else {
+        lv_arc_set_value(ui_arcBattery, 0);
+        lv_label_set_text(ui_lblBatPct, "--%");
+        band = 2;
+    }
+
+    if (band != s_last_band) {   /* only touch the style when the band changes */
+        s_last_band = band;
+        lv_color_t color = (band == 0) ? lv_palette_main(LV_PALETTE_GREEN)
+                         : (band == 1) ? lv_palette_main(LV_PALETTE_AMBER)
+                                       : lv_palette_main(LV_PALETTE_RED);
+        lv_obj_set_style_arc_color(ui_arcBattery, color, LV_PART_INDICATOR);
+    }
+}
+
+static void refresh_temp(void)
+{
+    float c = 0.0f;
+    char buf[24];
+    if (bsp_temp_get_celsius(&c) == ESP_OK) {
+        /* No %f in lv_label_set_text_fmt: LV_SPRINTF_USE_FLOAT is disabled */
+        snprintf(buf, sizeof buf, "%.1f \xC2\xB0" "C", c);
+    } else {
+        snprintf(buf, sizeof buf, "--.- \xC2\xB0" "C");
+    }
+    lv_label_set_text(ui_lblTemp, buf);
+}
+
+static void refresh_uptime(void)
+{
+    uint64_t s = esp_timer_get_time() / 1000000ULL;
+    char buf[16];
+    snprintf(buf, sizeof buf, "%02lu:%02lu:%02lu",
+             (unsigned long)(s / 3600),
+             (unsigned long)((s / 60) % 60),
+             (unsigned long)(s % 60));
+    lv_label_set_text(ui_lblUptime, buf);
+}
+
+static void refresh_all(void)
+{
+    refresh_battery();
+    refresh_temp();
+    refresh_uptime();
+}
+
+static void home_timer_cb(lv_timer_t *t)
+{
+    (void)t;
+    refresh_all();
+}
+
+static void on_load_start(lv_event_t *e)
+{
+    (void)e;
+    refresh_all();   /* so the placeholder texts are never visible on entry */
+}
+
+static void on_loaded(lv_event_t *e)
+{
+    (void)e;
+    if (s_timer == NULL) {
+        s_timer = lv_timer_create(home_timer_cb, 1000, NULL);
+    }
+}
+
+static void on_unloaded(lv_event_t *e)
+{
+    (void)e;
+    if (s_timer != NULL) {
+        lv_timer_del(s_timer);
+        s_timer = NULL;
+    }
+}
+
+void scr_home_prepare(void)
+{
+    lv_arc_set_range(ui_arcBattery, 0, 100);
+    lv_arc_set_bg_angles(ui_arcBattery, 135, 45);   /* 270 deg arc, open at the bottom */
+    lv_arc_set_rotation(ui_arcBattery, 0);
+    lv_arc_set_mode(ui_arcBattery, LV_ARC_MODE_NORMAL);
+    lv_obj_remove_style(ui_arcBattery, NULL, LV_PART_KNOB);   /* no knob */
+    lv_obj_clear_flag(ui_arcBattery, LV_OBJ_FLAG_CLICKABLE);
+
+    lv_obj_add_event_cb(ui_scrHome, on_load_start, LV_EVENT_SCREEN_LOAD_START, NULL);
+    lv_obj_add_event_cb(ui_scrHome, on_loaded, LV_EVENT_SCREEN_LOADED, NULL);
+    lv_obj_add_event_cb(ui_scrHome, on_unloaded, LV_EVENT_SCREEN_UNLOADED, NULL);
+}
+
+void scr_home_init(void)
+{
+    ESP_LOGD(TAG, "init");
+}
+
+void scr_home_uninit(void)
+{
+    ESP_LOGD(TAG, "uninit");
+}
+
+void scr_home_step(void) {}

@@ -1,8 +1,8 @@
-#ifndef __SCR_MAIN_H__
-#define __SCR_MAIN_H__
+#ifndef __SCR_HOME_H__
+#define __SCR_HOME_H__
 
 /**
- * Main screen controller.
+ * Home screen controller.
  *
  * Convention for all screen controllers:
  *   prepare()  — called once at startup; register persistent event callbacks
@@ -15,9 +15,9 @@
  *
  * All four are optional (registered as NULL in screens.c skips the call).
  */
-void scr_main_prepare(void);
-void scr_main_init(void);
-void scr_main_uninit(void);
-void scr_main_step(void);
+void scr_home_prepare(void);
+void scr_home_init(void);
+void scr_home_uninit(void);
+void scr_home_step(void);
 
 #endif
