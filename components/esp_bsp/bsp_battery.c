@@ -113,3 +113,49 @@ void bsp_battery_get_voltage(float *voltage, uint16_t *adc_value)
         }   
     }
 }
+
+#define BATTERY_SAMPLES 8
+
+/* Curva Li-ion por tramos, de mayor a menor voltaje */
+static const struct { float v; int pct; } s_curve[] = {
+    {4.20f, 100}, {4.10f, 90}, {4.00f, 79}, {3.90f, 65}, {3.80f, 50},
+    {3.70f, 32},  {3.60f, 18}, {3.50f, 8},  {3.30f, 0},
+};
+#define CURVE_LEN (sizeof(s_curve) / sizeof(s_curve[0]))
+
+int bsp_battery_get_percent(float *out_voltage)
+{
+    float sum = 0.0f;
+    int n = 0;
+
+    for (int i = 0; i < BATTERY_SAMPLES; i++) {
+        float v = -1.0f;                  /* el BSP no escribe v si falló la calibración */
+        bsp_battery_get_voltage(&v, NULL);
+        if (v > 0.0f) {
+            sum += v;
+            n++;
+        }
+    }
+    if (n == 0) {
+        return -1;
+    }
+
+    float v = sum / n;
+    if (out_voltage) {
+        *out_voltage = v;
+    }
+
+    if (v >= s_curve[0].v) {
+        return 100;
+    }
+    if (v <= s_curve[CURVE_LEN - 1].v) {
+        return 0;
+    }
+    for (size_t i = 0; i + 1 < CURVE_LEN; i++) {
+        if (v >= s_curve[i + 1].v) {
+            float t = (v - s_curve[i + 1].v) / (s_curve[i].v - s_curve[i + 1].v);
+            return (int)(s_curve[i + 1].pct + t * (s_curve[i].pct - s_curve[i + 1].pct) + 0.5f);
+        }
+    }
+    return 0;
+}
