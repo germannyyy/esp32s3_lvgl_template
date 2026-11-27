@@ -6,7 +6,7 @@
 #include "bsp_display.h"
 #include "bsp_touch.h"
 #include "bsp_lvgl.h"
-
+#include "bsp_button.h"
 #include "lvgl_ui.h"
 
 static const char *TAG = "main";/** @brief App entry point */
@@ -22,6 +22,7 @@ void app_main(void) {
     if (bsp_temp_init() != ESP_OK) {
         ESP_LOGW(TAG, "Temperature sensor init failed");
     }
+        ESP_ERROR_CHECK(bsp_button_init());
     // Always take LVGL mutex before doing anything with LVGL
     if (lvgl_port_lock(0)) {
         lvgl_ui_start();
