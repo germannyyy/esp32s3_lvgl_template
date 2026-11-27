@@ -10,6 +10,9 @@ lv_obj_t * ui_arcBattery = NULL;
 lv_obj_t * ui_lblBatPct = NULL;
 lv_obj_t * ui_lblTemp = NULL;
 lv_obj_t * ui_lblUptime = NULL;
+lv_obj_t * ui_pnlStatus = NULL;
+lv_obj_t * ui_lblStatusIcon = NULL;
+lv_obj_t * ui_lblStatusText = NULL;
 // event funtions
 
 // build funtions
@@ -20,10 +23,10 @@ void ui_scrHome_screen_init(void)
     lv_obj_clear_flag(ui_scrHome, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_arcBattery = lv_arc_create(ui_scrHome);
-    lv_obj_set_width(ui_arcBattery, 140);
-    lv_obj_set_height(ui_arcBattery, 140);
-    lv_obj_set_x(ui_arcBattery, -70);
-    lv_obj_set_y(ui_arcBattery, 0);
+    lv_obj_set_width(ui_arcBattery, 130);
+    lv_obj_set_height(ui_arcBattery, 130);
+    lv_obj_set_x(ui_arcBattery, -75);
+    lv_obj_set_y(ui_arcBattery, -18);
     lv_obj_set_align(ui_arcBattery, LV_ALIGN_CENTER);
     lv_obj_clear_flag(ui_arcBattery, LV_OBJ_FLAG_CLICKABLE);      /// Flags
     lv_arc_set_value(ui_arcBattery, 0);
@@ -32,8 +35,8 @@ void ui_scrHome_screen_init(void)
     ui_lblBatPct = lv_label_create(ui_scrHome);
     lv_obj_set_width(ui_lblBatPct, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_lblBatPct, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_lblBatPct, -70);
-    lv_obj_set_y(ui_lblBatPct, -3);
+    lv_obj_set_x(ui_lblBatPct, -75);
+    lv_obj_set_y(ui_lblBatPct, -18);
     lv_obj_set_align(ui_lblBatPct, LV_ALIGN_CENTER);
     lv_label_set_text(ui_lblBatPct, "--%");
 
@@ -41,7 +44,7 @@ void ui_scrHome_screen_init(void)
     lv_obj_set_width(ui_lblTemp, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_lblTemp, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_lblTemp, 80);
-    lv_obj_set_y(ui_lblTemp, -30);
+    lv_obj_set_y(ui_lblTemp, -70);
     lv_obj_set_align(ui_lblTemp, LV_ALIGN_CENTER);
     lv_label_set_text(ui_lblTemp, "--.- °C");
 
@@ -49,9 +52,35 @@ void ui_scrHome_screen_init(void)
     lv_obj_set_width(ui_lblUptime, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_lblUptime, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_lblUptime, 80);
-    lv_obj_set_y(ui_lblUptime, 30);
+    lv_obj_set_y(ui_lblUptime, -35);
     lv_obj_set_align(ui_lblUptime, LV_ALIGN_CENTER);
     lv_label_set_text(ui_lblUptime, "00:00:00");
+
+    ui_pnlStatus = lv_obj_create(ui_scrHome);
+    lv_obj_set_width(ui_pnlStatus, 130);
+    lv_obj_set_height(ui_pnlStatus, 44);
+    lv_obj_set_x(ui_pnlStatus, 80);
+    lv_obj_set_y(ui_pnlStatus, 25);
+    lv_obj_set_align(ui_pnlStatus, LV_ALIGN_CENTER);
+    lv_obj_set_flex_flow(ui_pnlStatus, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(ui_pnlStatus, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_clear_flag(ui_pnlStatus, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);      /// Flags
+
+    ui_lblStatusIcon = lv_label_create(ui_pnlStatus);
+    lv_obj_set_width(ui_lblStatusIcon, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_lblStatusIcon, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_lblStatusIcon, 74);
+    lv_obj_set_y(ui_lblStatusIcon, 23);
+    lv_obj_set_align(ui_lblStatusIcon, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_lblStatusIcon, "?");
+
+    ui_lblStatusText = lv_label_create(ui_pnlStatus);
+    lv_obj_set_width(ui_lblStatusText, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_height(ui_lblStatusText, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_lblStatusText, 89);
+    lv_obj_set_y(ui_lblStatusText, 30);
+    lv_obj_set_align(ui_lblStatusText, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_lblStatusText, "--");
 
 }
 
@@ -65,5 +94,8 @@ void ui_scrHome_screen_destroy(void)
     ui_lblBatPct = NULL;
     ui_lblTemp = NULL;
     ui_lblUptime = NULL;
+    ui_pnlStatus = NULL;
+    ui_lblStatusIcon = NULL;
+    ui_lblStatusText = NULL;
 
 }

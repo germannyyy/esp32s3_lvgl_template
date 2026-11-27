@@ -18,6 +18,9 @@ extern lv_obj_t * ui_arcBattery;
 extern lv_obj_t * ui_lblBatPct;
 extern lv_obj_t * ui_lblTemp;
 extern lv_obj_t * ui_lblUptime;
+extern lv_obj_t * ui_pnlStatus;
+extern lv_obj_t * ui_lblStatusIcon;
+extern lv_obj_t * ui_lblStatusText;
 // CUSTOM VARIABLES
 
 #ifdef __cplusplus
