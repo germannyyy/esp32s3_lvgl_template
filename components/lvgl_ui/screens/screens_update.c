@@ -1,4 +1,5 @@
 #include "screens_update.h"
+#include "ui_input.h"
 #include "lvgl.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -25,10 +26,8 @@ typedef void (*handler_fn_t)(void *data);
 static void handle_button_press(void *data)
 {
     (void)data;
-    /* Runs in LVGL context. Wired to the LVGL keypad input in a later commit. */
-    ESP_LOGD(TAG, "button press");
+    ui_input_push_enter();   /* runs in LVGL context */
 }
-
 static const handler_fn_t s_handlers[UI_UPDATE_MAX] = {
     [UI_UPDATE_BUTTON_PRESS] = handle_button_press,
 };
