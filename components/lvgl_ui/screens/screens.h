@@ -12,6 +12,8 @@
 typedef enum {
     SCREEN_SPLASH = 0,
     SCREEN_HOME,
+    SCREEN_SYSTEM,
+    SCREEN_SETTINGS,
     SCREEN_MAX
 } ui_screens_t;
 /**
@@ -57,5 +59,13 @@ void          ui_screens_navigate(ui_screens_t screen);
  * used by screens_timeout to decide when to dim / turn off the display.
  */
 void          ui_screens_on_activity(void);
+/**
+ * Like ui_screens_navigate() but with a LVGL screen-load animation.
+ * The old screen is not deleted (auto_del = false).
+ */
+void          ui_screens_navigate_anim(ui_screens_t screen, lv_scr_load_anim_t anim, uint32_t time_ms);
+
+/** Returns the lv_obj_t* of a registered screen, or NULL if unknown. */
+lv_obj_t     *ui_screens_get_obj(ui_screens_t screen);
 
 #endif
