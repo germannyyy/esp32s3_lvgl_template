@@ -135,6 +135,16 @@ void ui_screens_gesture_cb(lv_event_t *e)
         return;
     }
 
+    /* Ignore the swipe while a widget is being scrolled */
+    if (lv_indev_get_scroll_obj(indev) != NULL) {
+        return;
+    }
+
+    /* Ignore it while a screen-load animation is still running */
+    if (lv_disp_get_default()->scr_to_load != NULL) {
+        return;
+    }
+
     lv_dir_t dir = lv_indev_get_gesture_dir(indev);
     int idx = swipe_index(ui_screens_get_current());
     if (idx < 0) {
@@ -144,7 +154,9 @@ void ui_screens_gesture_cb(lv_event_t *e)
     if (dir == LV_DIR_LEFT && idx < SWIPE_COUNT - 1) {
         /* Finger moves right-to-left: go to the next screen */
         ui_screens_navigate_anim(s_swipe_order[idx + 1], LV_SCR_LOAD_ANIM_MOVE_LEFT, SWIPE_ANIM_MS);
+        lv_indev_wait_release(indev);   /* one physical swipe = one navigation */
     } else if (dir == LV_DIR_RIGHT && idx > 0) {
         ui_screens_navigate_anim(s_swipe_order[idx - 1], LV_SCR_LOAD_ANIM_MOVE_RIGHT, SWIPE_ANIM_MS);
+        lv_indev_wait_release(indev);
     }
 }
