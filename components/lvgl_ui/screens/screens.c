@@ -108,3 +108,43 @@ void ui_screens_step(void)
         screen_configs[current].step();
     }
 }
+
+/* ------------------------------------------------------------------ */
+/* Swipe navigation: HOME <-> SYSTEM <-> SETTINGS (no wrap-around)     */
+/* ------------------------------------------------------------------ */
+
+static const ui_screens_t s_swipe_order[] = { SCREEN_HOME, SCREEN_SYSTEM, SCREEN_SETTINGS };
+#define SWIPE_COUNT    ((int)(sizeof(s_swipe_order) / sizeof(s_swipe_order[0])))
+#define SWIPE_ANIM_MS  250
+
+static int swipe_index(ui_screens_t screen)
+{
+    for (int i = 0; i < SWIPE_COUNT; i++) {
+        if (s_swipe_order[i] == screen) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void ui_screens_gesture_cb(lv_event_t *e)
+{
+    (void)e;
+    lv_indev_t *indev = lv_indev_get_act();
+    if (indev == NULL) {
+        return;
+    }
+
+    lv_dir_t dir = lv_indev_get_gesture_dir(indev);
+    int idx = swipe_index(ui_screens_get_current());
+    if (idx < 0) {
+        return;
+    }
+
+    if (dir == LV_DIR_LEFT && idx < SWIPE_COUNT - 1) {
+        /* Finger moves right-to-left: go to the next screen */
+        ui_screens_navigate_anim(s_swipe_order[idx + 1], LV_SCR_LOAD_ANIM_MOVE_LEFT, SWIPE_ANIM_MS);
+    } else if (dir == LV_DIR_RIGHT && idx > 0) {
+        ui_screens_navigate_anim(s_swipe_order[idx - 1], LV_SCR_LOAD_ANIM_MOVE_RIGHT, SWIPE_ANIM_MS);
+    }
+}

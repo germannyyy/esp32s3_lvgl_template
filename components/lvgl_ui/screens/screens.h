@@ -67,5 +67,7 @@ void          ui_screens_navigate_anim(ui_screens_t screen, lv_scr_load_anim_t a
 
 /** Returns the lv_obj_t* of a registered screen, or NULL if unknown. */
 lv_obj_t     *ui_screens_get_obj(ui_screens_t screen);
+/** Shared LV_EVENT_GESTURE handler for the swipeable screens (home, system, settings). */
+void          ui_screens_gesture_cb(lv_event_t *e);
 
 #endif
