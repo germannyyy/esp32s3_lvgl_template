@@ -4,6 +4,7 @@
 #include "screens_update.h"
 #include "screens_timeout.h"
 #include "ui_input.h"
+#include "nav_bar.h"
 
 #define UI_STEP_PERIOD_MS 20
 
@@ -23,6 +24,7 @@ void lvgl_ui_start(void)
     ui_init();              /* Squareline: create all LVGL screen objects */
     ui_screens_prepare();   /* call prepare() on every registered screen */
     ui_input_init();        /* physical button as an LVGL keypad input */
+    nav_bar_create();       /* persistent bottom navigation bar */
 
     lv_timer_create(ui_step_timer_cb, UI_STEP_PERIOD_MS, NULL);
 }
